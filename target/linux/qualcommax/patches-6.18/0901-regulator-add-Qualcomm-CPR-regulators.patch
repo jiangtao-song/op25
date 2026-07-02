@@ -23,9 +23,11 @@ Signed-off-by: Robert Marko <robimarko@gmail.com>
  create mode 100644 drivers/regulator/cpr4-apss-regulator.c
  create mode 100644 include/soc/qcom/socinfo.h
 
---- a/drivers/regulator/Kconfig
-+++ b/drivers/regulator/Kconfig
-@@ -1720,4 +1720,37 @@ config REGULATOR_QCOM_LABIBB
+Index: linux-6.18.37/drivers/regulator/Kconfig
+===================================================================
+--- linux-6.18.37.orig/drivers/regulator/Kconfig
++++ linux-6.18.37/drivers/regulator/Kconfig
+@@ -1818,4 +1818,37 @@ config REGULATOR_QCOM_LABIBB
  	  boost regulator and IBB can be used as a negative boost regulator
  	  for LCD display panel.
  
@@ -63,9 +65,11 @@ Signed-off-by: Robert Marko <robimarko@gmail.com>
 +	  voltage and CPR target quotient values out of hardware fuses.
 +
  endif
---- a/drivers/regulator/Makefile
-+++ b/drivers/regulator/Makefile
-@@ -121,6 +121,9 @@ obj-$(CONFIG_REGULATOR_QCOM_RPMH) += qco
+Index: linux-6.18.37/drivers/regulator/Makefile
+===================================================================
+--- linux-6.18.37.orig/drivers/regulator/Makefile
++++ linux-6.18.37/drivers/regulator/Makefile
+@@ -124,6 +124,9 @@ obj-$(CONFIG_REGULATOR_QCOM_RPMH) += qco
  obj-$(CONFIG_REGULATOR_QCOM_SMD_RPM) += qcom_smd-regulator.o
  obj-$(CONFIG_REGULATOR_QCOM_SPMI) += qcom_spmi-regulator.o
  obj-$(CONFIG_REGULATOR_QCOM_USB_VBUS) += qcom_usb_vbus-regulator.o
@@ -74,9 +78,11 @@ Signed-off-by: Robert Marko <robimarko@gmail.com>
 +obj-$(CONFIG_REGULATOR_CPR4_APSS) += cpr4-apss-regulator.o
  obj-$(CONFIG_REGULATOR_PALMAS) += palmas-regulator.o
  obj-$(CONFIG_REGULATOR_PCA9450) += pca9450-regulator.o
- obj-$(CONFIG_REGULATOR_PF8X00) += pf8x00-regulator.o
+ obj-$(CONFIG_REGULATOR_PF0900) += pf0900-regulator.o
+Index: linux-6.18.37/drivers/regulator/cpr3-npu-regulator.c
+===================================================================
 --- /dev/null
-+++ b/drivers/regulator/cpr3-npu-regulator.c
++++ linux-6.18.37/drivers/regulator/cpr3-npu-regulator.c
 @@ -0,0 +1,689 @@
 +/*
 + * Copyright (c) 2017, The Linux Foundation. All rights reserved.
@@ -767,8 +773,10 @@ Signed-off-by: Robert Marko <robimarko@gmail.com>
 +MODULE_DESCRIPTION("QCOM CPR3 NPU regulator driver");
 +MODULE_LICENSE("Dual BSD/GPLv2");
 +MODULE_ALIAS("platform:npu-ipq807x");
+Index: linux-6.18.37/drivers/regulator/cpr3-regulator.c
+===================================================================
 --- /dev/null
-+++ b/drivers/regulator/cpr3-regulator.c
++++ linux-6.18.37/drivers/regulator/cpr3-regulator.c
 @@ -0,0 +1,5111 @@
 +/*
 + * Copyright (c) 2015-2017, The Linux Foundation. All rights reserved.
@@ -3183,14 +3191,14 @@ Signed-off-by: Robert Marko <robimarko@gmail.com>
 +}
 +
 +/**
-+ * cmp_int() - int comparison function to be passed into the sort() function
++ * cpr3_cmp_int() - int comparison function to be passed into the sort() function
 + *		which leads to ascending sorting
 + * @a:			First int value
 + * @b:			Second int value
 + *
 + * Return: >0 if a > b, 0 if a == b, <0 if a < b
 + */
-+static int cmp_int(const void *a, const void *b)
++static int cpr3_cmp_int(const void *a, const void *b)
 +{
 +	return *(int *)a - *(int *)b;
 +}
@@ -3369,7 +3377,7 @@ Signed-off-by: Robert Marko <robimarko@gmail.com>
 +		= aging_measurement_count - CPR3_AGING_MEASUREMENT_FILTER * 2;
 +	if (filtered_count > 0) {
 +		sort(quot_delta_results, aging_measurement_count,
-+			sizeof(*quot_delta_results), cmp_int, NULL);
++			sizeof(*quot_delta_results), cpr3_cmp_int, NULL);
 +
 +		quot_delta_scaled_sum = 0;
 +		for (i = 0; i < filtered_count; i++)
@@ -5881,8 +5889,10 @@ Signed-off-by: Robert Marko <robimarko@gmail.com>
 +
 +	return 0;
 +}
+Index: linux-6.18.37/drivers/regulator/cpr3-regulator.h
+===================================================================
 --- /dev/null
-+++ b/drivers/regulator/cpr3-regulator.h
++++ linux-6.18.37/drivers/regulator/cpr3-regulator.h
 @@ -0,0 +1,1211 @@
 +/*
 + * Copyright (c) 2015-2017, The Linux Foundation. All rights reserved.
@@ -7095,8 +7105,10 @@ Signed-off-by: Robert Marko <robimarko@gmail.com>
 +#endif /* CONFIG_REGULATOR_CPR3 */
 +
 +#endif /* __REGULATOR_CPR_REGULATOR_H__ */
+Index: linux-6.18.37/drivers/regulator/cpr3-util.c
+===================================================================
 --- /dev/null
-+++ b/drivers/regulator/cpr3-util.c
++++ linux-6.18.37/drivers/regulator/cpr3-util.c
 @@ -0,0 +1,2758 @@
 +/*
 + * Copyright (c) 2015-2017, The Linux Foundation. All rights reserved.
@@ -9856,8 +9868,10 @@ Signed-off-by: Robert Marko <robimarko@gmail.com>
 +	kfree(ro_scale);
 +	return rc;
 +}
+Index: linux-6.18.37/drivers/regulator/cpr4-apss-regulator.c
+===================================================================
 --- /dev/null
-+++ b/drivers/regulator/cpr4-apss-regulator.c
++++ linux-6.18.37/drivers/regulator/cpr4-apss-regulator.c
 @@ -0,0 +1,1813 @@
 +/*
 + * Copyright (c) 2015-2016, The Linux Foundation. All rights reserved.
